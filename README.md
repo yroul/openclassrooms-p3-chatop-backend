@@ -36,6 +36,7 @@ sécurisée par Spring Security + JWT, documentée avec Swagger/OpenAPI, et conn
     - [Le principe des couches](#le-principe-des-couches)
     - [Ce qui existe / ce qui manque](#ce-qui-existe--ce-qui-manque)
   - [8. Sécurité : état actuel et à faire](#8-sécurité--état-actuel-et-à-faire)
+    - [Gestion des erreurs](#gestion-des-erreurs)
   - [9. Tests](#9-tests)
   - [10. Conformité à la spec technique](#10-conformité-à-la-spec-technique)
   - [11. Feuille de route](#11-feuille-de-route)
@@ -361,6 +362,38 @@ Conséquences concrètes :
    (pas de redirection HTML).
 7. Autoriser explicitement `/register`, `/login` (et Swagger) ; protéger tout le reste.
 8. Ne jamais logguer un mot de passe ou un token.
+
+### Gestion des erreurs
+
+Deux garde-fous, à ne pas confondre :
+
+1. **Le dispatch d'erreur doit être public.** Quand un contrôleur échoue (validation, 404, 500), le
+   conteneur fait un forward interne vers `/error`. Si cette route reste derrière
+   `anyRequest().authenticated()`, elle répond `401` et **remplace le statut d'origine** : toutes les
+   erreurs de l'API finissent en 401. D'où la règle ajoutée dans `SpringSecurityConfig` :
+
+   ```java
+   auth.dispatcherTypeMatchers(DispatcherType.ERROR).permitAll();
+   ```
+
+2. **Ne jamais exposer les détails d'une exception.** Depuis Spring Boot 4, le préfixe des
+   propriétés d'erreur est `spring.web.error.*` (auparavant `server.error.*`). Sans réglage, le corps
+   JSON contient la stacktrace, le message de l'exception et les erreurs de binding.
+   `application.properties` désactive ces trois fuites :
+
+   ```properties
+   spring.web.error.include-stacktrace=never
+   spring.web.error.include-message=never
+   spring.web.error.include-binding-errors=never
+   ```
+
+Ce que ces réglages ne font pas :
+
+- le corps reste celui de Spring Boot (`timestamp`, `status`, `error`, `path`) ; le format métier
+  (détail des champs invalides, 401 identifiants invalides, 409 email déjà utilisé) sera produit par
+  un `@RestControllerAdvice` ;
+- les 401/403 de Spring Security sont générés par la chaîne de filtres, pas par MVC : ils ne passent
+  ni par l'advice ni par `/error`, et ont pour l'instant un corps vide.
 
 ---
 
