@@ -4,7 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.Test;
 
-import com.openclassrooms.chatop.service.HelloWorldService;
+
 
 /**
  * 
@@ -13,14 +13,7 @@ import com.openclassrooms.chatop.service.HelloWorldService;
 //@SpringBootTest
 class ChatopApplicationTests {
 
-	//@Autowired
-	//if no @SpringBootTest, no Spring IoC
-	private final HelloWorldService helloWorldService;
-
-	public ChatopApplicationTests() {
-		//Yep this us ugly and against all best practices, it's only for hello world purposes
-		this.helloWorldService = new HelloWorldService();
-	}
+	public ChatopApplicationTests() {}
 
 	@Test
 	void contextLoads() {
@@ -32,10 +25,5 @@ class ChatopApplicationTests {
 		assertTrue(true);
 	}
 
-	@Test
-	void testHelloWorldSayHello() {
-		String helloWorldMsg = helloWorldService.sayHello();
-		assertEquals("Hello from HelloWorld class !",helloWorldMsg);
-	}
 
 }
