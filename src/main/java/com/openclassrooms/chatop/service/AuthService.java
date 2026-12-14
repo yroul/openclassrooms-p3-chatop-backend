@@ -8,6 +8,7 @@ import org.springframework.stereotype.Service;
 
 import com.openclassrooms.chatop.exception.LoginFailedException;
 import com.openclassrooms.chatop.model.DTO.UserDTO;
+import com.openclassrooms.chatop.model.DTO.UserMeDTO;
 import com.openclassrooms.chatop.model.DTO.UserRegistrationDTO;
 import com.openclassrooms.chatop.model.Response.RegisterLoginResponse;
 import com.openclassrooms.chatop.model.User;
@@ -35,6 +36,11 @@ public class AuthService {
         User user = this.createNewUser(newUser);
         String jwt = this.jwtService.generateToken(user.getId().toString());
         return new RegisterLoginResponse(jwt);
+    }
+
+    public UserMeDTO getCurrentUser(String authorizationHeader) {
+        User user = this.getUserFromJWT(authorizationHeader);
+        return new UserMeDTO(user.getId(), user.getName(), user.getEmail(), user.getCreatedAt(), user.getUpdatedAt());
     }
 
     /**
@@ -66,13 +72,23 @@ public class AuthService {
         Optional<User> alreadyExistingUser = this.userRepo.findByEmail(newUser.getEmail());
         if (alreadyExistingUser.isPresent()) {
             System.out.println("Register failed: email " + newUser.getEmail() + " already exists");
-            throw new Exception("Register failed: email " + newUser.getEmail() + " already exists");
+            throw new Exception("Register failed: email \" + newUser.getEmail() + \" already exists");
             //new RegisterUserException();
         }
 
         User user = new User(newUser.getEmail(), newUser.getName(), pwdEncoder.encode(newUser.getPassword()));
         user.setCreatedAt(new Date());
         return userRepo.save(user);
+    }
+
+    private User getUserFromJWT(String authorizationHeader) {
+        // verify jwt is valid
+        this.jwtService.verifyBearerToken(authorizationHeader);
+        // retrive user id from jwt
+        String userId = this.jwtService.getSubjectFromToken(authorizationHeader);
+        // retrieve user from DB
+        Optional<User> foundUser = userRepo.findById(Integer.parseInt(userId));
+        return foundUser.orElseThrow();
     }
 
 }

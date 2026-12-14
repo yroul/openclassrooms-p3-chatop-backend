@@ -1,11 +1,14 @@
 package com.openclassrooms.chatop.controller;
 
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.openclassrooms.chatop.model.DTO.UserDTO;
+import com.openclassrooms.chatop.model.DTO.UserMeDTO;
 import com.openclassrooms.chatop.model.DTO.UserRegistrationDTO;
 import com.openclassrooms.chatop.model.Response.RegisterLoginResponse;
 import com.openclassrooms.chatop.service.AuthService;
@@ -30,6 +33,11 @@ public class AuthController {
     @PostMapping(path = "/register", consumes = "application/json")
     public RegisterLoginResponse register(@Valid @RequestBody UserRegistrationDTO newUser) throws Exception {
         return this.authService.register(newUser);
+    }
+
+    @GetMapping(path = "/me")
+    public UserMeDTO getCurrentLoggedInUser(@RequestHeader("Authorization") String authorizationHeader) {
+        return this.authService.getCurrentUser(authorizationHeader);
     }
 
 }
