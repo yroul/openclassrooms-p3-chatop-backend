@@ -1,8 +1,10 @@
 package com.openclassrooms.chatop.service;
 
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import javax.crypto.spec.SecretKeySpec;
@@ -17,6 +19,7 @@ import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
 
 import com.nimbusds.jose.jwk.source.ImmutableSecret;
+import com.openclassrooms.chatop.exception.BearerTokenException;
 
 class JWTServiceTest {
 
@@ -45,22 +48,21 @@ class JWTServiceTest {
     @Test
     void verifyBearerToken_shouldReturnTrueForValidBearerToken() {
         String token = jwtService.generateToken("42");
-
-        assertTrue(jwtService.verifyBearerToken("Bearer " + token));
+        assertDoesNotThrow(() ->jwtService.verifyBearerToken("Bearer " + token));
     }
 
     @Test
     void verifyBearerToken_shouldReturnFalseForNull() {
-        assertFalse(jwtService.verifyBearerToken(null));
+        assertThrows(BearerTokenException.class,() -> jwtService.verifyBearerToken(null));
     }
 
     @Test
     void verifyBearerToken_shouldReturnFalseForEmptyToken() {
-        assertFalse(jwtService.verifyBearerToken("Bearer    "));
+        assertThrows(BearerTokenException.class,() -> jwtService.verifyBearerToken("Bearer    "));
     }
 
     @Test
     void verifyBearerToken_shouldReturnFalseForInvalidToken() {
-        assertFalse(jwtService.verifyBearerToken("Bearer not-a-valid-token"));
+        assertThrows(BearerTokenException.class,() -> jwtService.verifyBearerToken("Bearer not-a-valid-token"));
     }
 }

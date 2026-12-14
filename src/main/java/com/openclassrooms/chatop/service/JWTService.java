@@ -7,12 +7,15 @@ import java.time.temporal.ChronoUnit;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
 import org.springframework.security.oauth2.jwt.JwsHeader;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.jwt.JwtClaimsSet;
 import org.springframework.security.oauth2.jwt.JwtEncoder;
 import org.springframework.security.oauth2.jwt.JwtEncoderParameters;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.JwtException;
 import org.springframework.stereotype.Service;
+
+import com.openclassrooms.chatop.exception.BearerTokenException;
 
 
 @Service
@@ -27,21 +30,20 @@ public class JWTService {
         this.jwtDecoder = jwtDecoder;
     }
 
-    public boolean verifyBearerToken(String authorizationHeader) {
+    public void verifyBearerToken(String authorizationHeader) throws BearerTokenException {
         if (authorizationHeader == null) {
-            return false;
+            throw new BearerTokenException("Authorization header is null");
         }
 
         String token = authorizationHeader.substring(7).trim();
         if (token.isEmpty()) {
-            return false;
+            throw new BearerTokenException("Token is empty");
         }
 
         try {
             this.jwtDecoder.decode(token);
-            return true;
         } catch (JwtException exception) {
-            return false;
+            throw new BearerTokenException(exception);
         }
     }
 
@@ -63,5 +65,15 @@ public class JWTService {
 
     public String generateToken(String s) {
                return this._generateToken(s);
+    }
+
+    public String getSubjectFromToken(String authorizationHeader) {
+        String token = authorizationHeader.substring(7).trim();
+        try {
+            Jwt decoded = this.jwtDecoder.decode(token);
+            return decoded.getSubject();
+        } catch (JwtException exception) {
+            throw new BearerTokenException(exception);
+        }
     }
 }

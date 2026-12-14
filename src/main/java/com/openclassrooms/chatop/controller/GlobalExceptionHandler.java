@@ -6,6 +6,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
+import com.openclassrooms.chatop.exception.BearerTokenException;
 import com.openclassrooms.chatop.exception.LoginFailedException;
 import com.openclassrooms.chatop.model.Response.ErrorResponse;
 
@@ -27,6 +28,12 @@ public class GlobalExceptionHandler {
     }
     @ExceptionHandler(LoginFailedException.class)
     public ResponseEntity<ErrorResponse> handleLoginException(LoginFailedException exception) {
+        ErrorResponse errorResponse = new ErrorResponse("AUTHENTICATION_ERROR","Authentication failed" );
+        return new ResponseEntity<ErrorResponse>(errorResponse,HttpStatus.UNAUTHORIZED);
+    }
+
+    @ExceptionHandler(BearerTokenException.class)
+    public ResponseEntity<ErrorResponse> handleBearerException(BearerTokenException exception) {
         ErrorResponse errorResponse = new ErrorResponse("AUTHENTICATION_ERROR","Authentication failed" );
         return new ResponseEntity<ErrorResponse>(errorResponse,HttpStatus.UNAUTHORIZED);
     }
