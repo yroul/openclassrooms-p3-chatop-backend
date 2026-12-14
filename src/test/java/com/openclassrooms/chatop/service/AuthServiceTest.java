@@ -129,7 +129,7 @@ class AuthServiceTest {
 
     @Test
     void getCurrentUser_shouldReturnUserMeDTO() {
-        String authorizationHeader = "Bearer valid-token";
+        String jwtSubject = "1";
         Date createdAt = new Date();
         Date updatedAt = new Date();
 
@@ -138,11 +138,9 @@ class AuthServiceTest {
         user.setCreatedAt(createdAt);
         user.setUpdatedAt(updatedAt);
 
-        when(jwtService.getSubjectFromToken(authorizationHeader)).thenReturn("1");
         when(userRepository.findById(1)).thenReturn(Optional.of(user));
-        UserMeDTO result = authService.getCurrentUser(authorizationHeader);
+        UserMeDTO result = authService.getCurrentUser(jwtSubject);
 
-        verify(jwtService).verifyBearerToken(authorizationHeader);
         assertEquals(1, result.getId());
         assertEquals("John", result.getName());
         assertEquals("john@example.com", result.getEmail());

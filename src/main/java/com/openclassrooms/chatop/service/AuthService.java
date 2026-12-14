@@ -38,8 +38,9 @@ public class AuthService {
         return new RegisterLoginResponse(jwt);
     }
 
-    public UserMeDTO getCurrentUser(String authorizationHeader) {
-        User user = this.getUserFromJWT(authorizationHeader);
+    public UserMeDTO getCurrentUser(String subjectFromJWT) {
+        Optional<User> foundUser = userRepo.findById(Integer.parseInt(subjectFromJWT));
+        User user = foundUser.orElseThrow();
         return new UserMeDTO(user.getId(), user.getName(), user.getEmail(), user.getCreatedAt(), user.getUpdatedAt());
     }
 
@@ -79,16 +80,6 @@ public class AuthService {
         User user = new User(newUser.getEmail(), newUser.getName(), pwdEncoder.encode(newUser.getPassword()));
         user.setCreatedAt(new Date());
         return userRepo.save(user);
-    }
-
-    private User getUserFromJWT(String authorizationHeader) {
-        // verify jwt is valid
-        this.jwtService.verifyBearerToken(authorizationHeader);
-        // retrive user id from jwt
-        String userId = this.jwtService.getSubjectFromToken(authorizationHeader);
-        // retrieve user from DB
-        Optional<User> foundUser = userRepo.findById(Integer.parseInt(userId));
-        return foundUser.orElseThrow();
     }
 
 }

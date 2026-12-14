@@ -1,9 +1,10 @@
 package com.openclassrooms.chatop.controller;
 
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.annotation.CurrentSecurityContext;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -36,8 +37,9 @@ public class AuthController {
     }
 
     @GetMapping(path = "/me")
-    public UserMeDTO getCurrentLoggedInUser(@RequestHeader("Authorization") String authorizationHeader) {
-        return this.authService.getCurrentUser(authorizationHeader);
+    public UserMeDTO getCurrentLoggedInUser(@CurrentSecurityContext(expression = "authentication") Authentication authentication) {
+        //authentication.getName() return the subject from the JWT
+        return this.authService.getCurrentUser(authentication.getName());
     }
 
 }
