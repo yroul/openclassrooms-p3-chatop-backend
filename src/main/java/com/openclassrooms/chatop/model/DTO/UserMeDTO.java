@@ -2,6 +2,7 @@ package com.openclassrooms.chatop.model.DTO;
 
 import java.util.Date;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 public class UserMeDTO {
@@ -11,9 +12,11 @@ public class UserMeDTO {
     private String email;
 
     @JsonProperty("created_at")
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy/MM/dd")
     private Date createdAt;
 
     @JsonProperty("updated_at")
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy/MM/dd")
     private Date updatedAt;
 
     public UserMeDTO(Integer id, String name, String email, Date createdAt, Date updatedAt) {
