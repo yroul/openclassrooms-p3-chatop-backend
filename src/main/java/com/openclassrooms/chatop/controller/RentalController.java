@@ -8,6 +8,7 @@ import org.springframework.security.core.annotation.CurrentSecurityContext;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -54,6 +55,16 @@ public class RentalController {
                 picture,
                 description,
                 authentication.getName());
+    }
+
+    @PutMapping(path = "/{id}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public MessageResponse updateRental(
+            @PathVariable Integer id,
+            @RequestParam("name") String name,
+            @RequestParam("surface") Float surface,
+            @RequestParam("price") Float price,
+            @RequestParam("description") String description) {
+        return this.rentalService.updateRental(id, name, surface, price, description);
     }
 
 }

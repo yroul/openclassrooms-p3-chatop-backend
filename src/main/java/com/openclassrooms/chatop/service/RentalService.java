@@ -73,6 +73,27 @@ public class RentalService {
         return new MessageResponse("Rental created !");
     }
 
+    public MessageResponse updateRental(
+            Integer id,
+            String name,
+            Float surface,
+            Float price,
+            String description) {
+        validateRentalFields(name, surface, price, description);
+
+        Rental rental = rentalRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Rental not found with id: " + id));
+
+        rental.setName(name.trim());
+        rental.setSurface(surface);
+        rental.setPrice(price);
+        rental.setDescription(description.trim());
+        rental.setUpdatedAt(new Date());
+
+        rentalRepository.save(rental);
+        return new MessageResponse("Rental updated !");
+    }
+
     private void validateRentalFields(String name, Float surface, Float price, String description) {
         if (name == null || name.isBlank()) {
             throw new IllegalArgumentException("Name is required");
