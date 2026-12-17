@@ -130,26 +130,4 @@ class AuthServiceTest {
         assertNotNull(captor.getValue().getUpdatedAt());
         assertEquals("jwt-token", result.getToken());
     }
-
-    @Test
-    void getCurrentUser_shouldReturnUserMeDTO() {
-        String jwtSubject = "1";
-        Date createdAt = new Date();
-        Date updatedAt = new Date();
-
-        User user = new User("john@example.com", "John", "encoded-password");
-        user.setId(1);
-        user.setCreatedAt(createdAt);
-        user.setUpdatedAt(updatedAt);
-
-        when(userRepository.findById(1)).thenReturn(Optional.of(user));
-        UserMeDTO result = authService.getCurrentUser(jwtSubject);
-
-        assertEquals(1, result.getId());
-        assertEquals("John", result.getName());
-        assertEquals("john@example.com", result.getEmail());
-        assertEquals(createdAt, result.getCreatedAt());
-        assertEquals(updatedAt, result.getUpdatedAt());
-        assertNotNull(result);
-    }
 }

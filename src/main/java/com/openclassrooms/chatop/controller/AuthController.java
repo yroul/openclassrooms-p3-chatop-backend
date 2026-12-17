@@ -13,6 +13,7 @@ import com.openclassrooms.chatop.model.DTO.UserMeDTO;
 import com.openclassrooms.chatop.model.DTO.UserRegistrationDTO;
 import com.openclassrooms.chatop.model.Response.RegisterLoginResponse;
 import com.openclassrooms.chatop.service.AuthService;
+import com.openclassrooms.chatop.service.UserService;
 
 import jakarta.validation.Valid;
 
@@ -28,9 +29,11 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 public class AuthController {
 
     private final AuthService authService;
+    private final UserService userService;
 
-    public AuthController(AuthService authService) {
+    public AuthController(AuthService authService, UserService userService) {
         this.authService = authService;
+        this.userService = userService;
     }
 
     /** Authenticates a user and returns a signed JWT token. */
@@ -65,7 +68,7 @@ public class AuthController {
     @GetMapping(path = "/me")
     public UserMeDTO getCurrentLoggedInUser(@CurrentSecurityContext(expression = "authentication") Authentication authentication) {
         //authentication.getName() return the subject from the JWT
-        return this.authService.getCurrentUser(authentication.getName());
+        return this.userService.getUserById(Integer.parseInt(authentication.getName(), 10));
     }
 
 }
