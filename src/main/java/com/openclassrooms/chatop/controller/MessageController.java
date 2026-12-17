@@ -31,6 +31,7 @@ public class MessageController {
         this.messageService = messageService;
     }
 
+    /** Sends a message from the authenticated user to a rental owner. */
     @Operation(summary = "Send a message to a rental owner")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Message sent"),

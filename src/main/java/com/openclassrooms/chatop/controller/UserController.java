@@ -26,6 +26,7 @@ public class UserController {
         this.userService = userService;
     }
 
+    /** Returns public profile information for the requested user id. */
     @Operation(summary = "Get user by id")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "User details"),

@@ -33,6 +33,7 @@ public class AuthController {
         this.authService = authService;
     }
 
+    /** Authenticates a user and returns a signed JWT token. */
     @Operation(summary = "Authenticate user and return JWT")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "JWT token returned"),
@@ -43,6 +44,7 @@ public class AuthController {
         return this.authService.login(userLogin);
     }
 
+    /** Registers a new user and returns a signed JWT token. */
     @Operation(summary = "Register a new user and return JWT")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "User registered and JWT token returned"),
@@ -53,6 +55,7 @@ public class AuthController {
         return this.authService.register(newUser);
     }
 
+    /** Returns the profile of the currently authenticated user. */
     @Operation(summary = "Get current authenticated user")
     @SecurityRequirement(name = "bearerAuth")
     @ApiResponses({

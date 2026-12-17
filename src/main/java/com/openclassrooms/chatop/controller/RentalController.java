@@ -37,6 +37,7 @@ public class RentalController {
         this.rentalService = rentalService;
     }
 
+    /** Returns all rentals. */
     @Operation(summary = "Fetch all rentals")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "List of rentals"),
@@ -48,6 +49,7 @@ public class RentalController {
         return new RentalsResponse(rentalDTOs);
     }
 
+    /** Returns a single rental by id. */
     @Operation(summary = "Fetch a rental by id")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Rental details"),
@@ -59,6 +61,7 @@ public class RentalController {
         return this.rentalService.getRentalById(id);
     }
 
+    /** Creates a new rental with an uploaded picture for the authenticated user. */
     @Operation(summary = "Create a new rental")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Rental created"),
@@ -82,6 +85,7 @@ public class RentalController {
                 authentication.getName());
     }
 
+    /** Updates an existing rental owned by the authenticated user. */
     @Operation(summary = "Update an existing rental")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Rental updated"),
