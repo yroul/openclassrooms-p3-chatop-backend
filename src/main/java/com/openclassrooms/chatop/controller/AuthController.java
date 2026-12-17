@@ -51,7 +51,7 @@ public class AuthController {
             @ApiResponse(responseCode = "400", description = "Invalid request or email already exists")
     })
     @PostMapping(path = "/register", consumes = "application/json")
-    public RegisterLoginResponse register(@Valid @RequestBody UserRegistrationDTO newUser) throws Exception {
+    public RegisterLoginResponse register(@Valid @RequestBody UserRegistrationDTO newUser) {
         return this.authService.register(newUser);
     }
 

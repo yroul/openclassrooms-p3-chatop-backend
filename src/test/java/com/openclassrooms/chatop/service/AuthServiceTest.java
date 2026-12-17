@@ -14,6 +14,7 @@ import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -100,13 +101,13 @@ class AuthServiceTest {
         when(userRepository.findByEmail("john@example.com"))
                 .thenReturn(Optional.of(new User("john@example.com", "John", "encoded-password")));
 
-        assertThrows(Exception.class, () -> authService.register(newUser));
+        assertThrows(IllegalArgumentException.class, () -> authService.register(newUser));
         verify(userRepository, never()).save(any());
         verify(jwtService, never()).generateToken(any(String.class));
     }
 
     @Test
-    void register_shouldEncodePasswordSetCreatedAtSaveUserAndReturnToken() throws Exception {
+    void register_shouldEncodePasswordSetCreatedAtSaveUserAndReturnToken() {
         UserRegistrationDTO newUser = new UserRegistrationDTO();
         newUser.setEmail("john@example.com");
         newUser.setName("John");
@@ -123,7 +124,10 @@ class AuthServiceTest {
 
         RegisterLoginResponse result = authService.register(newUser);
 
-        verify(userRepository).save(any(User.class));
+        ArgumentCaptor<User> captor = ArgumentCaptor.forClass(User.class);
+        verify(userRepository).save(captor.capture());
+        assertNotNull(captor.getValue().getCreatedAt());
+        assertNotNull(captor.getValue().getUpdatedAt());
         assertEquals("jwt-token", result.getToken());
     }
 

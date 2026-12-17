@@ -1,7 +1,5 @@
 package com.openclassrooms.chatop;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.Test;
 
 
@@ -18,12 +16,5 @@ class ChatopApplicationTests {
 	@Test
 	void contextLoads() {
 	}
-
-	@Test
-	void dummyTest() {
-		System.out.println("This is a dummy test method.");
-		assertTrue(true);
-	}
-
 
 }

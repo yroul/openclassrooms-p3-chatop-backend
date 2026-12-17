@@ -11,31 +11,27 @@ import org.springframework.security.oauth2.jwt.JwtEncoder;
 import org.springframework.security.oauth2.jwt.JwtEncoderParameters;
 import org.springframework.stereotype.Service;
 
-
 @Service
 public class JWTService {
 
-
     private final JwtEncoder jwtEncoder;
-    
+
     public JWTService(JwtEncoder jwtEncoder) {
         this.jwtEncoder = jwtEncoder;
     }
 
-    private String _generateToken(String subject) {
+    public String generateToken(String subject) {
         Instant now = Instant.now();
-            JwtClaimsSet claims = JwtClaimsSet.builder()
-                      .issuer("self")
-                      .issuedAt(now)
-                      .expiresAt(now.plus(1, ChronoUnit.DAYS))
-                      .subject(subject)
-                      .build();
-        JwtEncoderParameters jwtEncoderParameters = JwtEncoderParameters.from(JwsHeader.with(MacAlgorithm.HS256).build(), claims);
-        return this.jwtEncoder.encode(jwtEncoderParameters).getTokenValue();
-    }
+        JwtClaimsSet claims = JwtClaimsSet.builder()
+                .issuer("self")
+                .issuedAt(now)
+                .expiresAt(now.plus(1, ChronoUnit.DAYS))
+                .subject(subject)
+                .build();
 
+        JwtEncoderParameters params =
+                JwtEncoderParameters.from(JwsHeader.with(MacAlgorithm.HS256).build(), claims);
 
-    public String generateToken(String s) {
-               return this._generateToken(s);
+        return jwtEncoder.encode(params).getTokenValue();
     }
 }

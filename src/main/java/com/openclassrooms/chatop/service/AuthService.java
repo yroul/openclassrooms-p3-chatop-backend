@@ -7,6 +7,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import com.openclassrooms.chatop.exception.LoginFailedException;
+import com.openclassrooms.chatop.exception.ResourceNotFoundException;
 import com.openclassrooms.chatop.model.DTO.UserDTO;
 import com.openclassrooms.chatop.model.DTO.UserMeDTO;
 import com.openclassrooms.chatop.model.DTO.UserRegistrationDTO;
@@ -32,15 +33,16 @@ public class AuthService {
         return new RegisterLoginResponse(jwt);
     }
 
-    public RegisterLoginResponse register(UserRegistrationDTO newUser) throws Exception {
+    public RegisterLoginResponse register(UserRegistrationDTO newUser) {
         User user = this.createNewUser(newUser);
         String jwt = this.jwtService.generateToken(user.getId().toString());
         return new RegisterLoginResponse(jwt);
     }
 
     public UserMeDTO getCurrentUser(String subjectFromJWT) {
-        Optional<User> foundUser = userRepo.findById(Integer.parseInt(subjectFromJWT));
-        User user = foundUser.orElseThrow();
+        User user = userRepo.findById(Integer.parseInt(subjectFromJWT))
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "User not found with id: " + subjectFromJWT));
         return new UserMeDTO(user.getId(), user.getName(), user.getEmail(), user.getCreatedAt(), user.getUpdatedAt());
     }
 
