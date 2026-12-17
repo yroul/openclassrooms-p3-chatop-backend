@@ -16,8 +16,15 @@ import com.openclassrooms.chatop.service.AuthService;
 
 import jakarta.validation.Valid;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import io.swagger.v3.oas.annotations.tags.Tag;
+
 @RestController
 @RequestMapping("/api/auth")
+@Tag(name = "Authentication")
 public class AuthController {
 
     private final AuthService authService;
@@ -26,16 +33,32 @@ public class AuthController {
         this.authService = authService;
     }
 
+    @Operation(summary = "Authenticate user and return JWT")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "JWT token returned"),
+            @ApiResponse(responseCode = "401", description = "Invalid credentials")
+    })
     @PostMapping(path = "/login", consumes = "application/json")
     public RegisterLoginResponse login(@Valid @RequestBody UserDTO userLogin) {
         return this.authService.login(userLogin);
     }
 
+    @Operation(summary = "Register a new user and return JWT")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "User registered and JWT token returned"),
+            @ApiResponse(responseCode = "400", description = "Invalid request or email already exists")
+    })
     @PostMapping(path = "/register", consumes = "application/json")
     public RegisterLoginResponse register(@Valid @RequestBody UserRegistrationDTO newUser) throws Exception {
         return this.authService.register(newUser);
     }
 
+    @Operation(summary = "Get current authenticated user")
+    @SecurityRequirement(name = "bearerAuth")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Current user details"),
+            @ApiResponse(responseCode = "401", description = "Unauthorized")
+    })
     @GetMapping(path = "/me")
     public UserMeDTO getCurrentLoggedInUser(@CurrentSecurityContext(expression = "authentication") Authentication authentication) {
         //authentication.getName() return the subject from the JWT

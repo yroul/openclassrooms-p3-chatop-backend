@@ -19,8 +19,16 @@ import com.openclassrooms.chatop.model.Response.MessageResponse;
 import com.openclassrooms.chatop.model.Response.RentalsResponse;
 import com.openclassrooms.chatop.service.RentalService;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import io.swagger.v3.oas.annotations.tags.Tag;
+
 @RestController
 @RequestMapping("/api/rentals")
+@Tag(name = "Rentals")
+@SecurityRequirement(name = "bearerAuth")
 public class RentalController {
 
     private final RentalService rentalService;
@@ -29,17 +37,34 @@ public class RentalController {
         this.rentalService = rentalService;
     }
 
+    @Operation(summary = "Fetch all rentals")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "List of rentals"),
+            @ApiResponse(responseCode = "401", description = "Unauthorized")
+    })
     @GetMapping(path = "")
     public RentalsResponse fetchAllRentals() {
         List<RentalDTO> rentalDTOs = this.rentalService.fetchAllRentals();
         return new RentalsResponse(rentalDTOs);
     }
 
+    @Operation(summary = "Fetch a rental by id")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Rental details"),
+            @ApiResponse(responseCode = "401", description = "Unauthorized"),
+            @ApiResponse(responseCode = "404", description = "Rental not found")
+    })
     @GetMapping(path = "/{id}")
     public RentalDTO getRentalById(@PathVariable Integer id) {
         return this.rentalService.getRentalById(id);
     }
 
+    @Operation(summary = "Create a new rental")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Rental created"),
+            @ApiResponse(responseCode = "400", description = "Invalid input"),
+            @ApiResponse(responseCode = "401", description = "Unauthorized")
+    })
     @PostMapping(path = "", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public MessageResponse createRental(
             @RequestParam("name") String name,
@@ -57,6 +82,13 @@ public class RentalController {
                 authentication.getName());
     }
 
+    @Operation(summary = "Update an existing rental")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Rental updated"),
+            @ApiResponse(responseCode = "400", description = "Invalid input"),
+            @ApiResponse(responseCode = "401", description = "Unauthorized"),
+            @ApiResponse(responseCode = "404", description = "Rental not found")
+    })
     @PutMapping(path = "/{id}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public MessageResponse updateRental(
             @PathVariable Integer id,

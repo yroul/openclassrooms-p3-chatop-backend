@@ -13,8 +13,16 @@ import com.openclassrooms.chatop.service.MessageService;
 
 import jakarta.validation.Valid;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import io.swagger.v3.oas.annotations.tags.Tag;
+
 @RestController
 @RequestMapping("/api/messages")
+@Tag(name = "Messages")
+@SecurityRequirement(name = "bearerAuth")
 public class MessageController {
 
     private final MessageService messageService;
@@ -23,6 +31,13 @@ public class MessageController {
         this.messageService = messageService;
     }
 
+    @Operation(summary = "Send a message to a rental owner")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Message sent"),
+            @ApiResponse(responseCode = "400", description = "Invalid input"),
+            @ApiResponse(responseCode = "401", description = "Unauthorized"),
+            @ApiResponse(responseCode = "404", description = "Rental not found")
+    })
     @PostMapping(path = "", consumes = "application/json")
     public MessageResponse sendMessage(
             @Valid @RequestBody MessageRequestDTO request,
