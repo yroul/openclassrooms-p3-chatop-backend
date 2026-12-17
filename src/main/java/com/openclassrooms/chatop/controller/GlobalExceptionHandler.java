@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.multipart.support.MissingServletRequestPartException;
 
+import com.openclassrooms.chatop.exception.ForbiddenException;
 import com.openclassrooms.chatop.exception.LoginFailedException;
 import com.openclassrooms.chatop.exception.ResourceNotFoundException;
 import com.openclassrooms.chatop.model.Response.ErrorResponse;
@@ -32,6 +33,12 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ErrorResponse> handleLoginException(LoginFailedException exception) {
         ErrorResponse errorResponse = new ErrorResponse("AUTHENTICATION_ERROR","Authentication failed" );
         return new ResponseEntity<ErrorResponse>(errorResponse,HttpStatus.UNAUTHORIZED);
+    }
+
+    @ExceptionHandler(ForbiddenException.class)
+    public ResponseEntity<ErrorResponse> handleForbiddenException(ForbiddenException exception) {
+        ErrorResponse errorResponse = new ErrorResponse("FORBIDDEN", exception.getMessage());
+        return new ResponseEntity<ErrorResponse>(errorResponse, HttpStatus.FORBIDDEN);
     }
 
     @ExceptionHandler(ResourceNotFoundException.class)

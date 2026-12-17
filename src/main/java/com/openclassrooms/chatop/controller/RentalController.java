@@ -87,6 +87,7 @@ public class RentalController {
             @ApiResponse(responseCode = "200", description = "Rental updated"),
             @ApiResponse(responseCode = "400", description = "Invalid input"),
             @ApiResponse(responseCode = "401", description = "Unauthorized"),
+            @ApiResponse(responseCode = "403", description = "Forbidden"),
             @ApiResponse(responseCode = "404", description = "Rental not found")
     })
     @PutMapping(path = "/{id}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
@@ -95,8 +96,9 @@ public class RentalController {
             @RequestParam("name") String name,
             @RequestParam("surface") Float surface,
             @RequestParam("price") Float price,
-            @RequestParam("description") String description) {
-        return this.rentalService.updateRental(id, name, surface, price, description);
+            @RequestParam("description") String description,
+            @CurrentSecurityContext(expression = "authentication") Authentication authentication) {
+        return this.rentalService.updateRental(id, name, surface, price, description, authentication.getName());
     }
 
 }

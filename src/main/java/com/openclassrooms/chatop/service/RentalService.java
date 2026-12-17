@@ -7,6 +7,7 @@ import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
+import com.openclassrooms.chatop.exception.ForbiddenException;
 import com.openclassrooms.chatop.exception.ResourceNotFoundException;
 import com.openclassrooms.chatop.model.DTO.RentalDTO;
 import com.openclassrooms.chatop.model.Rental;
@@ -78,11 +79,17 @@ public class RentalService {
             String name,
             Float surface,
             Float price,
-            String description) {
+            String description,
+            String ownerSubject) {
         validateRentalFields(name, surface, price, description);
 
         Rental rental = rentalRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Rental not found with id: " + id));
+
+        Integer currentUserId = Integer.parseInt(ownerSubject);
+        if (rental.getOwner() == null || !rental.getOwner().getId().equals(currentUserId)) {
+            throw new ForbiddenException("You are not allowed to update this rental");
+        }
 
         rental.setName(name.trim());
         rental.setSurface(surface);
