@@ -44,41 +44,28 @@ public class AuthService {
         return new UserMeDTO(user.getId(), user.getName(), user.getEmail(), user.getCreatedAt(), user.getUpdatedAt());
     }
 
-    /**
-     * 
-     * As I have specifics exception handler in GlobalExceptionHandler i can throw a specific exception like below
-     * it will be catched by the specific handler matching the exception class
-     * I don't need "throws XXXX" as the LoginFailedException extends RuntimeException -> clearer code in service
-     */
     private User verifyLoginPassword(UserDTO userDTO) {
         Optional<User> foundUser = this.userRepo.findByEmail(userDTO.getEmail());
         if (!foundUser.isPresent()) {
-            System.out.println("Login failed: email " + userDTO.getEmail() + " is unknown");
             throw new LoginFailedException();
         }
         if (this.pwdEncoder.matches(userDTO.getPassword(), foundUser.get().getPassword())) {
             return foundUser.get();
         }
 
-        System.out.println("Login failed: password mismatch");
         throw new LoginFailedException();
     }
 
-    /**
-     * 
-     * As I have a generic exception handler in GlobalExceptionHandler i can throw a generic exception like below
-     * it will be catched by the generic handler because no specific handler matching
-     */
-    private User createNewUser(UserRegistrationDTO newUser) throws Exception {
+    private User createNewUser(UserRegistrationDTO newUser) {
         Optional<User> alreadyExistingUser = this.userRepo.findByEmail(newUser.getEmail());
         if (alreadyExistingUser.isPresent()) {
-            System.out.println("Register failed: email " + newUser.getEmail() + " already exists");
-            throw new Exception("Register failed: email \" + newUser.getEmail() + \" already exists");
-            //new RegisterUserException();
+            throw new IllegalArgumentException("Email already exists");
         }
 
+        Date now = new Date();
         User user = new User(newUser.getEmail(), newUser.getName(), pwdEncoder.encode(newUser.getPassword()));
-        user.setCreatedAt(new Date());
+        user.setCreatedAt(now);
+        user.setUpdatedAt(now);
         return userRepo.save(user);
     }
 
