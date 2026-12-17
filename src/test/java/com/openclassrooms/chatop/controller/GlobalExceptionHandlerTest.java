@@ -68,7 +68,7 @@ class GlobalExceptionHandlerTest {
 
     @Test
     void handleGenericException_shouldReturnInternalServerError() {
-        ResponseEntity<ErrorResponse> response = handler.handleGenericException();
+        ResponseEntity<ErrorResponse> response = handler.handleGenericException(new Exception("Unexpected"));
 
         assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, response.getStatusCode());
         assertNotNull(response.getBody());

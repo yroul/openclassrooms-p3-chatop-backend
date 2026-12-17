@@ -20,7 +20,7 @@ public class OpenApiConfig {
                 .info(new Info()
                         .title("ChaTop API")
                         .version("1.0")
-                        .description("API REST de l'application de location ChaTop"))
+                        .description("API REST de l'application de location ChaTop."))
                 .components(new Components()
                         .addSecuritySchemes("bearerAuth", new SecurityScheme()
                                 .type(SecurityScheme.Type.HTTP)
