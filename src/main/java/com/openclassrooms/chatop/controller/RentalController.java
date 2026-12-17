@@ -6,6 +6,7 @@ import org.springframework.http.MediaType;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.annotation.CurrentSecurityContext;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -14,10 +15,13 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
+import com.openclassrooms.chatop.model.DTO.RentalRequestDTO;
 import com.openclassrooms.chatop.model.DTO.RentalDTO;
 import com.openclassrooms.chatop.model.Response.MessageResponse;
 import com.openclassrooms.chatop.model.Response.RentalsResponse;
 import com.openclassrooms.chatop.service.RentalService;
+
+import jakarta.validation.Valid;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -61,7 +65,12 @@ public class RentalController {
         return this.rentalService.getRentalById(id);
     }
 
-    /** Creates a new rental with an uploaded picture for the authenticated user. */
+    /**
+     * Creates a new rental with an uploaded picture for the authenticated user.
+     * {@link ModelAttribute} binds the multipart text fields into a validated
+     * {@link RentalRequestDTO}, keeping the binding and validation consistent
+     * with the application's existing DTO-based endpoints.
+     */
     @Operation(summary = "Create a new rental")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Rental created"),
@@ -70,22 +79,20 @@ public class RentalController {
     })
     @PostMapping(path = "", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public MessageResponse createRental(
-            @RequestParam("name") String name,
-            @RequestParam("surface") Float surface,
-            @RequestParam("price") Float price,
+            @Valid @ModelAttribute RentalRequestDTO request,
             @RequestParam("picture") MultipartFile picture,
-            @RequestParam("description") String description,
             @CurrentSecurityContext(expression = "authentication") Authentication authentication) {
         return this.rentalService.createRental(
-                name,
-                surface,
-                price,
+                request,
                 picture,
-                description,
                 authentication.getName());
     }
 
-    /** Updates an existing rental owned by the authenticated user. */
+    /**
+     * Updates an existing rental owned by the authenticated user.
+     * {@link ModelAttribute} binds the multipart text fields into a validated
+     * {@link RentalRequestDTO} before the ownership rules are applied.
+     */
     @Operation(summary = "Update an existing rental")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Rental updated"),
@@ -97,12 +104,9 @@ public class RentalController {
     @PutMapping(path = "/{id}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public MessageResponse updateRental(
             @PathVariable Integer id,
-            @RequestParam("name") String name,
-            @RequestParam("surface") Float surface,
-            @RequestParam("price") Float price,
-            @RequestParam("description") String description,
+            @Valid @ModelAttribute RentalRequestDTO request,
             @CurrentSecurityContext(expression = "authentication") Authentication authentication) {
-        return this.rentalService.updateRental(id, name, surface, price, description, authentication.getName());
+        return this.rentalService.updateRental(id, request, authentication.getName());
     }
 
 }

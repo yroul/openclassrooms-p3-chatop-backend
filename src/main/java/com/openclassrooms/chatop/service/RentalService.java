@@ -10,6 +10,7 @@ import org.springframework.web.multipart.MultipartFile;
 import com.openclassrooms.chatop.exception.ForbiddenException;
 import com.openclassrooms.chatop.exception.ResourceNotFoundException;
 import com.openclassrooms.chatop.model.DTO.RentalDTO;
+import com.openclassrooms.chatop.model.DTO.RentalRequestDTO;
 import com.openclassrooms.chatop.model.Rental;
 import com.openclassrooms.chatop.model.Response.MessageResponse;
 import com.openclassrooms.chatop.model.User;
@@ -45,14 +46,9 @@ public class RentalService {
     }
 
     public MessageResponse createRental(
-            String name,
-            Float surface,
-            Float price,
+            RentalRequestDTO request,
             MultipartFile picture,
-            String description,
             String ownerSubject) {
-        validateRentalFields(name, surface, price, description);
-
         Integer ownerId = Integer.parseInt(ownerSubject);
         User owner = userRepository.findById(ownerId)
                 .orElseThrow(() -> new ResourceNotFoundException("User not found with id: " + ownerId));
@@ -61,11 +57,11 @@ public class RentalService {
         Date now = new Date();
 
         Rental rental = new Rental();
-        rental.setName(name.trim());
-        rental.setSurface(surface);
-        rental.setPrice(price);
+        rental.setName(request.getName().trim());
+        rental.setSurface(request.getSurface());
+        rental.setPrice(request.getPrice());
         rental.setPicture(pictureUrl);
-        rental.setDescription(description.trim());
+        rental.setDescription(request.getDescription().trim());
         rental.setOwner(owner);
         rental.setCreatedAt(now);
         rental.setUpdatedAt(now);
@@ -76,13 +72,8 @@ public class RentalService {
 
     public MessageResponse updateRental(
             Integer id,
-            String name,
-            Float surface,
-            Float price,
-            String description,
+            RentalRequestDTO request,
             String ownerSubject) {
-        validateRentalFields(name, surface, price, description);
-
         Rental rental = rentalRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Rental not found with id: " + id));
 
@@ -91,29 +82,14 @@ public class RentalService {
             throw new ForbiddenException("You are not allowed to update this rental");
         }
 
-        rental.setName(name.trim());
-        rental.setSurface(surface);
-        rental.setPrice(price);
-        rental.setDescription(description.trim());
+        rental.setName(request.getName().trim());
+        rental.setSurface(request.getSurface());
+        rental.setPrice(request.getPrice());
+        rental.setDescription(request.getDescription().trim());
         rental.setUpdatedAt(new Date());
 
         rentalRepository.save(rental);
         return new MessageResponse("Rental updated !");
-    }
-
-    private void validateRentalFields(String name, Float surface, Float price, String description) {
-        if (name == null || name.isBlank()) {
-            throw new IllegalArgumentException("Name is required");
-        }
-        if (surface == null) {
-            throw new IllegalArgumentException("Surface is required");
-        }
-        if (price == null) {
-            throw new IllegalArgumentException("Price is required");
-        }
-        if (description == null || description.isBlank()) {
-            throw new IllegalArgumentException("Description is required");
-        }
     }
 
     private RentalDTO convertToDto(Rental rental) {
