@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
+import com.openclassrooms.chatop.model.DTO.RentalCreateRequestDoc;
 import com.openclassrooms.chatop.model.DTO.RentalRequestDTO;
 import com.openclassrooms.chatop.model.DTO.RentalDTO;
 import com.openclassrooms.chatop.model.Response.MessageResponse;
@@ -24,6 +25,9 @@ import com.openclassrooms.chatop.service.RentalService;
 import jakarta.validation.Valid;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.parameters.RequestBody;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
@@ -67,11 +71,18 @@ public class RentalController {
 
     /**
      * Creates a new rental with an uploaded picture for the authenticated user.
-     * {@link ModelAttribute} binds the multipart text fields into a validated
-     * {@link RentalRequestDTO}, keeping the binding and validation consistent
-     * with the application's existing DTO-based endpoints.
+     * Runtime binding stays on {@link ModelAttribute} plus the separate
+     * {@code picture} request parameter, while the OpenAPI schema is declared
+     * explicitly through {@link RentalCreateRequestDoc} because springdoc does
+     * not merge that file parameter into the inferred DTO schema.
      */
-    @Operation(summary = "Create a new rental")
+    @Operation(
+            summary = "Create a new rental",
+            requestBody = @RequestBody(
+                    required = true,
+                    content = @Content(
+                            mediaType = MediaType.MULTIPART_FORM_DATA_VALUE,
+                            schema = @Schema(implementation = RentalCreateRequestDoc.class))))
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Rental created"),
             @ApiResponse(responseCode = "400", description = "Invalid input"),

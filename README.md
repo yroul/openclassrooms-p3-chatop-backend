@@ -102,6 +102,14 @@ Toutes les routes `/api/**` exigent un header `Authorization: Bearer <token>`, s
 - Spécification OpenAPI JSON : `http://localhost:3001/v3/api-docs`
 - Swagger UI et la spécification OpenAPI sont accessibles publiquement, sans jeton JWT.
 
+#### Schéma multipart de `POST /api/rentals`
+
+Le schéma `multipart/form-data` de `POST /api/rentals` est déclaré explicitement dans `RentalController` via `@Operation(requestBody = ...)` et la classe de documentation `RentalCreateRequestDoc`, au lieu d'être inféré depuis `RentalRequestDTO`.
+
+Ce choix évite de déplacer `MultipartFile picture` dans `RentalRequestDTO`, qui est partagé avec `PUT /api/rentals/{id}` : le code d'exécution (DTO, contrôleur, service) reste inchangé et le schéma du `PUT` n'expose pas de champ image inutilisé. Springdoc 3.2.1 ne fusionne pas un `@RequestParam MultipartFile` séparé dans le schéma inféré d'un `@ModelAttribute`, et une simple mise à jour de springdoc ne corrige pas ce comportement à ce jour.
+
+Contrepartie assumée : `RentalCreateRequestDoc` duplique la forme des champs texte de `RentalRequestDTO` pour la documentation ; toute évolution de `RentalRequestDTO` (ajout, renommage ou changement de type d'un champ) doit être reportée dans `RentalCreateRequestDoc` et vérifiée sur `/v3/api-docs` ou dans Swagger UI. La validation d'exécution reste inchangée : `FileStorageService.storeImage` exige une image pour `POST`.
+
 ### Fichiers uploadés
 
 Les images sont stockées dans `uploads/`. Ce dossier est créé automatiquement lors du premier téléversement et les fichiers sont servis publiquement sous `/uploads/**`.
