@@ -21,18 +21,46 @@ Le front-end Angular existe déjà et reste inchangé. Ce dépôt fournit l'API 
 - JDK 25
 - Serveur MySQL 8+
 
+Vérifier que le JDK 25 est installé et utilisé par le terminal :
+
+```bash
+java -version
+javac -version
+```
+
+Les deux commandes doivent indiquer la version 25. Si ce n'est pas le cas, installez un JDK 25 et configurez votre `PATH` (et `JAVA_HOME` si nécessaire).
+
 ---
 
 ## 3. Installation et configuration
 
-### 3.1 Base de données
+### 3.1 Installer MySQL et préparer la base de données
 
-Créer la base de données et un utilisateur applicatif disposant uniquement des privilèges nécessaires aux opérations courantes :
+Installez MySQL Server 8 ou plus récent avec le gestionnaire de paquets de votre système Unix, puis démarrez le service MySQL. Sur un système utilisant `systemd`, le service s'appelle généralement `mysql` ou `mysqld` :
+
+```bash
+sudo systemctl enable --now mysql
+mysql --version
+```
+
+Si le service porte le nom `mysqld`, remplacez `mysql` par `mysqld` dans la commande. `mysql --version` vérifie que le client MySQL est disponible.
+
+Connectez-vous au serveur avec un compte administrateur MySQL :
+
+```bash
+mysql -u root -p
+```
+
+Ces commandes peuvent varier selon le système d'exploitation.
+
+Dans l'invite MySQL, vérifiez que le serveur est en version 8 ou supérieure, puis créez la base de données et un utilisateur applicatif disposant uniquement des privilèges nécessaires aux opérations courantes :
 
 ```sql
+SELECT VERSION();
 CREATE DATABASE chatop_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 CREATE USER 'chatop_app'@'localhost' IDENTIFIED BY 'mot_de_passe_fort';
 GRANT SELECT, INSERT, UPDATE, DELETE ON chatop_db.* TO 'chatop_app'@'localhost';
+EXIT;
 ```
 
 Le schéma est créé séparément par un compte administrateur, depuis la racine du dépôt :
@@ -62,6 +90,16 @@ Ne versionnez pas le fichier `.env` ni les secrets qu'il contient.
 ---
 
 ## 4. Lancement et tests
+
+### Installer les dépendances et construire le projet
+
+Depuis la racine du dépôt, exécutez :
+
+```bash
+./mvnw install
+```
+
+Maven Wrapper télécharge Maven et les dépendances manquantes, compile le projet, exécute les tests et installe l'artefact dans le dépôt Maven local. Cette étape peut être plus longue lors de la première exécution.
 
 ### Démarrer le serveur (port `3001`)
 
