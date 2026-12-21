@@ -8,7 +8,6 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import java.util.Date;
 import java.util.Optional;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -21,7 +20,6 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 
 import com.openclassrooms.chatop.exception.LoginFailedException;
 import com.openclassrooms.chatop.model.DTO.UserDTO;
-import com.openclassrooms.chatop.model.DTO.UserMeDTO;
 import com.openclassrooms.chatop.model.DTO.UserRegistrationDTO;
 import com.openclassrooms.chatop.model.Response.RegisterLoginResponse;
 import com.openclassrooms.chatop.model.User;
